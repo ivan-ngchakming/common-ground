@@ -183,7 +183,8 @@ def cmd_cleared(args):
 def cmd_stuck_add(args):
     project = args.project or os.getcwd()
     if args.from_transcript:
-        path = transcript.find_transcript(project, args.session_id)
+        session_id = args.session_id or os.environ.get("CLAUDE_CODE_SESSION_ID")
+        path = transcript.find_transcript(project, session_id)
         if path is None:
             print(f"no Claude Code transcript found for {project}", file=sys.stderr)
             return 2

@@ -107,6 +107,16 @@ class CliTest(StoreTestCase):
         self.assertEqual(cap["note"], "no idea")
         self.assertIn("Which delivery guarantee", cap["question"])
 
+    def test_stuck_uses_session_id_from_env(self):
+        self._put_fixture("/session/start/dir")
+        os.environ["CLAUDE_CODE_SESSION_ID"] = "s"
+        try:
+            self.ok("stuck", "add", "--from-transcript", "--project", "/some/subfolder")
+        finally:
+            os.environ.pop("CLAUDE_CODE_SESSION_ID")
+        [cap] = json.loads(self.ok("stuck", "list", "--json"))
+        self.assertEqual(cap["question_kind"], "picker")
+
     def test_stuck_nothing_to_capture(self):
         code, _, err = self.run_cg("stuck", "add", "--from-transcript", "--project", "/nowhere")
         self.assertEqual(code, 2)

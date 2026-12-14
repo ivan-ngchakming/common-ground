@@ -1,3 +1,4 @@
 .common-ground/
 __pycache__/
 *.pyc
+.superpowers/

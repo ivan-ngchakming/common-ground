@@ -17,7 +17,7 @@ The user just ran `/stuck`. Your previous question (a plain message or an option
    Pass the note in single quotes, replacing any `'` in it with `'\''`, so nothing in it is run by the shell.
 
    The first line printed is the capture's eid; the rest is the captured question. Check it is the question you asked.
-   - If it exits with code 2, or captured the wrong thing: write your previous question, exactly as you asked it, to a temporary file and run `cg stuck add --question-file <file> --project "$PWD" --note "..."`. Never paraphrase or summarise the question.
+   - If it exits with code 2, or captured the wrong thing: write your previous question, exactly as you asked it, to a temporary file and run `cg stuck add --question-file <file> --project "$PWD" --note '...'`. Never paraphrase or summarise the question.
    - If you hadn't asked anything, say so in one line and stop.
 
 2. **Tag the concepts, record only what the user told you.** Identify the concepts the user most likely lacked: from their note if they gave one, otherwise your own judgement of what in the question needs background. For each:

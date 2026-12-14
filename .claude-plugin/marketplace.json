@@ -1,0 +1,16 @@
+{
+  "name": "common-ground",
+  "owner": {
+    "name": "Ivan Ng"
+  },
+  "metadata": {
+    "description": "common-ground: track what you understand"
+  },
+  "plugins": [
+    {
+      "name": "common-ground",
+      "source": "./",
+      "description": "/stuck and /learn, backed by an evidence-based record of what you understand."
+    }
+  ]
+}

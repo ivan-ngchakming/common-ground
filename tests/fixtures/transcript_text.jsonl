@@ -1,0 +1,5 @@
+{"type": "user", "isSidechain": false, "message": {"role": "user", "content": "what next?"}}
+{"type": "assistant", "isSidechain": false, "message": {"role": "assistant", "content": [{"type": "text", "text": "Should we use REST or gRPC between the billing and ledger services?"}]}}
+{"type": "assistant", "isSidechain": true, "message": {"role": "assistant", "content": [{"type": "text", "text": "sidechain chatter"}]}}
+{"type": "user", "isSidechain": false, "message": {"role": "user", "content": "<command-name>/common-ground:stuck</command-name>\n<command-message>common-ground:stuck</command-message>\n<command-args>no idea what an outbox is</command-args>"}}
+{"broken": 

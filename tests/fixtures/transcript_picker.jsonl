@@ -1,0 +1,7 @@
+{"type": "user", "isSidechain": false, "message": {"role": "user", "content": "help me design the queue"}}
+{"type": "assistant", "isSidechain": false, "message": {"role": "assistant", "content": [{"type": "text", "text": "Let me look at the code."}]}}
+{"type": "assistant", "isSidechain": false, "message": {"role": "assistant", "content": [{"type": "text", "text": "One decision first."}, {"type": "tool_use", "id": "t1", "name": "AskUserQuestion", "input": {"questions": [{"question": "Which delivery guarantee should the job queue use?", "header": "Delivery", "multiSelect": false, "options": [{"label": "At-least-once", "description": "Retry until acked; handlers must be idempotent."}, {"label": "Exactly-once via outbox", "description": "Write messages in the same DB transaction."}]}]}}]}}
+{"type": "user", "isSidechain": false, "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "User declined"}]}}
+{"type": "user", "isSidechain": false, "message": {"role": "user", "content": "<command-name>/common-ground:stuck</command-name>\n<command-message>common-ground:stuck</command-message>\n<command-args>no idea what an outbox is</command-args>"}}
+{"type": "assistant", "isSidechain": false, "message": {"role": "assistant", "content": [{"type": "text", "text": "Capturing that question now."}]}}
+{"type": "system", "content": "x"}

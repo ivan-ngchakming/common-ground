@@ -85,3 +85,7 @@ class EstimatorTest(StoreTestCase):
         c.add_link("goal", "needs_first", "pre")
         evs = [ev("goal", "demonstrated", session="s1"), ev("other", "demonstrated", session="s2")]
         self.assertEqual(est.cleared(c.load_graph(), evs, "s1"), {"goal", "pre"})
+
+    def test_evidence_missing_concept_ignored(self):
+        evs = [{"kind": "demonstrated", "at": T0, "eid": "z"}, ev("goal", "demonstrated")]
+        self.assertEqual(round(self.est("goal", evs).p, 2), 0.66)

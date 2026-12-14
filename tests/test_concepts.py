@@ -72,3 +72,18 @@ class ConceptsTest(StoreTestCase):
 
     def test_slugify(self):
         self.assertEqual(c.slugify("Token Refresh (JWT)"), "token-refresh-jwt")
+
+    def test_merged_id_findable_and_not_reusable(self):
+        c.add_concept("aaa", "Alpha")
+        c.add_concept("ccc", "Gamma")
+        c.merge("aaa", "ccc")
+        self.assertEqual(c.find(c.load_graph(), "aaa")[0].id, "ccc")
+        with self.assertRaises(ValueError):
+            c.add_concept("aaa", "Alpha again")
+
+    def test_malformed_concept_events_ignored(self):
+        from common_ground import store
+        store.append("concepts", {"type": "link", "from": "a"})
+        store.append("concepts", {"type": "concept"})
+        c.add_concept("b", "B")
+        self.assertEqual(list(c.load_graph().concepts), ["b"])

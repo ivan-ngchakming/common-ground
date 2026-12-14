@@ -158,3 +158,22 @@ class CliTest(StoreTestCase):
     def test_bin_cg_help(self):
         r = subprocess.run([str(ROOT / "bin" / "cg"), "--help"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_link_typo_suggests(self):
+        self.ok("concept", "add", "outbox-pattern", "--name", "Transactional outbox pattern")
+        self.ok("concept", "add", "db-tx", "--name", "DB transactions")
+        code, _, err = self.run_cg("link", "outbox-patern", "needs_first", "db-tx")
+        self.assertEqual(code, 1)
+        self.assertIn("outbox-pattern", err)
+
+    def test_merge_and_alias_typo_suggest(self):
+        self.ok("concept", "add", "outbox-pattern", "--name", "Transactional outbox pattern")
+        self.assertIn("outbox-pattern", self.run_cg("concept", "alias", "outbox-patern", "ob")[2])
+        self.assertIn("outbox-pattern", self.run_cg("merge", "outbox-patern", "--into", "x")[2])
+
+    def test_map_shows_details(self):
+        self.ok("concept", "add", "auth", "--name", "Auth")
+        self.ok("concept", "add", "enc", "--name", "Token encoding")
+        self.ok("link", "enc", "detail_of", "auth")
+        out = self.ok("map", "auth")
+        self.assertIn("enc", out)

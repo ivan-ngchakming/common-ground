@@ -46,28 +46,35 @@ class Graph:
 def load_graph() -> Graph:
     g = Graph()
     for e in store.read("concepts"):
-        t = e.get("type")
-        if t == "concept":
-            g.concepts[e["id"]] = Concept(
-                e["id"], e.get("name", e["id"]), list(e.get("aliases", [])),
-                e.get("description", ""), list(e.get("anchors", [])),
-            )
-        elif t == "alias" and g.has(e["id"]):
-            g.concepts[g.resolve(e["id"])].aliases.append(e["alias"])
-        elif t == "link":
-            g.links.add((g.resolve(e["from"]), e["kind"], g.resolve(e["to"])))
-        elif t == "unlink":
-            g.links.discard((g.resolve(e["from"]), e["kind"], g.resolve(e["to"])))
-        elif t == "merge":
-            dup, into = g.resolve(e["from"]), g.resolve(e["into"])
-            if dup == into or dup not in g.concepts or into not in g.concepts:
-                continue
-            gone = g.concepts.pop(dup)
-            g.concepts[into].aliases.extend([gone.name, *gone.aliases])
-            g.merged[dup] = into
-            fix = lambda x: into if x == dup else x  # noqa: E731
-            g.links = {(fix(f), k, fix(t)) for f, k, t in g.links if fix(f) != fix(t)}
+        try:
+            _apply(g, e)
+        except (KeyError, TypeError, AttributeError):
+            continue  # malformed event (e.g. hand-edited); ignore it
     return g
+
+
+def _apply(g: Graph, e: dict) -> None:
+    t = e.get("type")
+    if t == "concept":
+        g.concepts[e["id"]] = Concept(
+            e["id"], e.get("name", e["id"]), list(e.get("aliases", [])),
+            e.get("description", ""), list(e.get("anchors", [])),
+        )
+    elif t == "alias" and g.has(e["id"]):
+        g.concepts[g.resolve(e["id"])].aliases.append(e["alias"])
+    elif t == "link":
+        g.links.add((g.resolve(e["from"]), e["kind"], g.resolve(e["to"])))
+    elif t == "unlink":
+        g.links.discard((g.resolve(e["from"]), e["kind"], g.resolve(e["to"])))
+    elif t == "merge":
+        dup, into = g.resolve(e["from"]), g.resolve(e["into"])
+        if dup == into or dup not in g.concepts or into not in g.concepts:
+            return
+        gone = g.concepts.pop(dup)
+        g.concepts[into].aliases.extend([gone.id, gone.name, *gone.aliases])
+        g.merged[dup] = into
+        fix = lambda x: into if x == dup else x  # noqa: E731
+        g.links = {(fix(f), k, fix(t)) for f, k, t in g.links if fix(f) != fix(t)}
 
 
 def slugify(text: str) -> str:

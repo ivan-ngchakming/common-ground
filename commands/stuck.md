@@ -11,18 +11,20 @@ The user just ran `/stuck`. Your previous question (a plain message or an option
 1. **Capture the question word for word.** Run, before anything else:
 
    ```
-   "${CLAUDE_PLUGIN_ROOT}/bin/cg" stuck add --from-transcript --project "$PWD" --note "<the user's note, or empty>"
+   "${CLAUDE_PLUGIN_ROOT}/bin/cg" stuck add --from-transcript --project "$PWD" --note '<the user's note, or empty>'
    ```
+
+   Pass the note in single quotes, replacing any `'` in it with `'\''`, so nothing in it is run by the shell.
 
    The first line printed is the capture's eid; the rest is the captured question. Check it is the question you asked.
    - If it exits with code 2, or captured the wrong thing: write your previous question, exactly as you asked it, to a temporary file and run `cg stuck add --question-file <file> --project "$PWD" --note "..."`. Never paraphrase or summarise the question.
    - If you hadn't asked anything, say so in one line and stop.
 
-2. **Record only what the user told you.** For each concept the user's note says they didn't know:
-   - `cg find "<term>"`. Reuse a match if one fits; if a match fits under a different name, `cg concept alias <id> "<term>"`.
-   - Only if nothing fits: `cg concept add <slug-id> --name "<name>" --description "<one line>"`.
-   - `cg record <id> claimed_unknown --source stuck --note "<their words>"`, then `cg stuck tag <eid> <id>...`.
-   - Don't record evidence for concepts the user didn't mention. Don't guess.
+2. **Tag the concepts, record only what the user told you.** Identify the concepts the user most likely lacked: from their note if they gave one, otherwise your own judgement of what in the question needs background. For each:
+   - `cg find '<term>'`. Reuse a match if one fits; if a match fits under a different name, `cg concept alias <id> '<term>'`.
+   - Only if nothing fits: `cg concept add <slug-id> --name '<name>' --description '<one line>'`.
+   - Tag every one: `cg stuck tag <eid> <id>...`.
+   - Record evidence only for concepts the user's note named: `cg record <id> claimed_unknown --source stuck --note '<their words>'`. Concepts you picked by judgement get tagged, never recorded. Don't guess evidence.
 
 3. **Rewrite the question so they can answer it.** Keep exactly the same choices. For each unfamiliar term, a short plain explanation. For each option, what choosing it would mean for *this* project: what changes, what it costs, what it rules out. If you'd recommend one, say which and why in one line. Don't quiz the user and don't check their understanding here.
 

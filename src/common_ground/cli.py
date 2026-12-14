@@ -54,11 +54,12 @@ def cmd_concept_add(args):
 
 
 def cmd_concept_alias(args):
-    concepts.add_alias(args.id, args.alias)
+    concepts.add_alias(_require(concepts.load_graph(), args.id), args.alias)
 
 
 def cmd_link(args):
-    concepts.add_link(args.frm, args.kind, args.to)
+    g = concepts.load_graph()
+    concepts.add_link(_require(g, args.frm), args.kind, _require(g, args.to))
 
 
 def cmd_unlink(args):
@@ -66,7 +67,8 @@ def cmd_unlink(args):
 
 
 def cmd_merge(args):
-    concepts.merge(args.dup, args.into)
+    g = concepts.load_graph()
+    concepts.merge(_require(g, args.dup), _require(g, args.into))
 
 
 # --- evidence commands ---
@@ -132,6 +134,9 @@ def cmd_map(args):
         for f, k, t in sorted(g.links):
             if f == cid and k in estimator.PROPAGATE_ALONG:
                 walk(t, depth + 1, k)
+        for f, k, t in sorted(g.links):
+            if t == cid and k == "detail_of":
+                walk(f, depth + 1, "detail")
 
     walk(root, 0, "")
     _emit(args, data, "\n".join(lines))

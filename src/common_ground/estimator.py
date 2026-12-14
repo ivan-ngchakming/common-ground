@@ -72,6 +72,8 @@ def _live(graph, evidence: list) -> list:
     for e in evidence:
         if e.get("type") == "retract" or e.get("eid") in retracted or e.get("kind") not in KINDS:
             continue
+        if not isinstance(e.get("concept"), str) or not isinstance(e.get("at"), str):
+            continue
         live.append({**e, "concept": graph.resolve(e["concept"])})
     return live
 

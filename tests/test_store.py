@@ -42,3 +42,17 @@ class StoreTest(StoreTestCase):
 
     def test_read_missing_file_is_empty(self):
         self.assertEqual(store.read("stuck"), [])
+
+    def test_cut_multibyte_line_skipped(self):
+        store.append("evidence", {"concept": "a", "note": "caf\u00e9"})
+        with open(Path(self.home) / "evidence.jsonl", "ab") as f:
+            f.write('{"concept": "b", "note": "caf\u00e9'.encode("utf-8")[:-1])
+        store.append("evidence", {"concept": "c"})
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual([r["concept"] for r in store.read("evidence")], ["a", "c"])
+
+    def test_non_dict_line_skipped(self):
+        with open(Path(self.home) / "evidence.jsonl", "w") as f:
+            f.write('42\n{"concept": "a"}\n')
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(store.read("evidence"), [{"concept": "a"}])

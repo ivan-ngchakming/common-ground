@@ -115,3 +115,9 @@ class EstimatorTest(StoreTestCase):
         e = self.est("pre", evs)
         self.assertGreater(e.p, 0.79)
         self.assertIsNone(e.capped_by)
+
+    def test_omitted_lowers_slightly(self):
+        e = self.est("pre", [ev("pre", "omitted", note="left out when explaining goal")])
+        self.assertEqual(round(e.p, 2), 0.22)
+        self.assertEqual(e.band, "unknown")
+        self.assertEqual(e.misconceptions, [])

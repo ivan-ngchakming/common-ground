@@ -104,6 +104,7 @@ Every file is append-only JSON Lines (one JSON object per line). Nothing is ever
 | `demonstrated` | User predicted, explained or applied it correctly unaided, in answer to a check |
 | `demonstrated_unprompted` | User explained it correctly in their own words without being asked (added 2026-12-15) |
 | `contradicted` | User got it wrong; `note` says what they believed |
+| `omitted` | Left out of an otherwise correct explanation of a broader concept; the gap is its own concept, linked `detail_of` (added 2026-12-15) |
 
 `source` is `learn`, `stuck` or `manual`. `session` is set by `/learn` (see below) and optional otherwise.
 
@@ -147,6 +148,7 @@ Defaults (all in one config table in code; expected to change):
 | `demonstrated` | observation, 0.90 / 0.20 |
 | `demonstrated_unprompted` | observation, 0.90 / 0.10 (one entry: 0.30 → 0.79, `known`) |
 | `contradicted` | observation, 0.10 / 0.80 |
+| `omitted` | observation, 0.60 / 0.90 (0.30 → 0.22) |
 
 Observation update: p ← p·a / (p·a + (1 − p)·b), where a = P(obs | knows), b = P(obs | doesn't).
 

@@ -41,6 +41,7 @@ Being told something is not the same as understanding it, so "the agent explaine
   - *deeper detail of* (one way): evidence on the detail implies the broader concept, not the reverse.
   - *needs first* (one way): evidence on the later concept implies the earlier one, and says what to explain first.
   - *related to* (both ways): helps find relevant concepts; never moves estimates.
+- **Gaps are concepts, not notes.** Something left out of an explanation becomes (or reuses) its own concept, linked under the concept being explained, with a weak `omitted` entry. Gaps are shared across topics, so storing them as concepts is what lets an adjacent topic know about them.
 - **Only store what's been reached.** A deeper concept is created when a conversation actually reaches it. Concepts with no entry inherit their estimate from the nearest concept that has evidence.
 - **Understand only as deep as the task needs.** Depth is checked only when the task reaches it.
 - **Used on every response, not just explanations.** Any agent turn (design discussion, bug fix, triage, a question to the user) depends on what the user knows.

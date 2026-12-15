@@ -15,6 +15,7 @@ This is learning mode: checks are welcome here, and only here. `cg` is `"${CLAUD
 - One check at a time. Wait for the answer.
 - If the user explains a concept correctly in their own words *before* you check it (unprompted), that's the strongest evidence there is: `cg record <id> demonstrated_unprompted --note "<what they explained>"`, and don't check it.
 - Correct answer to your check → `cg record <id> demonstrated --note "<what they showed>"`. Wrong → `cg record <id> contradicted --note "<what they believed>"`, then correct it briefly. Partly right with your steering → `applied_with_help`.
+- **Gaps are concepts.** When an answer or explanation is right but leaves something out, record the evidence for what they got right, then for each missing piece: `cg find` it (it may already exist under another topic, so reuse it), create it only if nothing fits, link it `cg link <gap> detail_of <concept>` (plus any other concept it clearly belongs under), and `cg record <gap> omitted --note "left out when explaining <concept>"`. Never put gaps only in a note. Teach the gaps before moving on, if the goal needs them.
 - Code you wrote is never evidence of their understanding.
 - If the user says they're done, they're done (step 6). No pushback.
 

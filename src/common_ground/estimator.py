@@ -26,10 +26,13 @@ PARAMS = {
     # strongest evidence there is. One entry takes the prior to "known".
     "demonstrated_unprompted": (0.90, 0.10),
     "contradicted": (0.10, 0.80),
+    # Left out of an otherwise correct explanation of a broader concept. Weak:
+    # people skip things they know, too.
+    "omitted": (0.60, 0.90),
     "propagated": (0.80, 0.35),
 }
 KINDS = ("explained", "claimed_known", "claimed_unknown", "applied_with_help", "demonstrated",
-         "demonstrated_unprompted", "contradicted")
+         "demonstrated_unprompted", "contradicted", "omitted")
 DEMONSTRATIONS = ("demonstrated", "demonstrated_unprompted")
 PROPAGATE_ALONG = ("needs_first", "detail_of")
 

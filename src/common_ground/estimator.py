@@ -22,10 +22,15 @@ PARAMS = {
     "claimed_unknown": (0.05, 0.70),
     "applied_with_help": (0.90, 0.50),
     "demonstrated": (0.90, 0.20),
+    # Explaining it correctly, in their own words, without being asked: the
+    # strongest evidence there is. One entry takes the prior to "known".
+    "demonstrated_unprompted": (0.90, 0.10),
     "contradicted": (0.10, 0.80),
     "propagated": (0.80, 0.35),
 }
-KINDS = ("explained", "claimed_known", "claimed_unknown", "applied_with_help", "demonstrated", "contradicted")
+KINDS = ("explained", "claimed_known", "claimed_unknown", "applied_with_help", "demonstrated",
+         "demonstrated_unprompted", "contradicted")
+DEMONSTRATIONS = ("demonstrated", "demonstrated_unprompted")
 PROPAGATE_ALONG = ("needs_first", "detail_of")
 
 
@@ -46,6 +51,7 @@ class Estimate:
     band: str
     steps: list = field(default_factory=list)
     misconceptions: list = field(default_factory=list)
+    capped_by: Optional[str] = None
 
 
 def band(p: float) -> str:
@@ -94,7 +100,7 @@ def _steps_by_concept(graph, evidence: list) -> dict:
     steps = {}
     for i, e in enumerate(_live(graph, evidence)):
         steps.setdefault(e["concept"], []).append((e["at"], i, e, None))
-        if e["kind"] == "demonstrated":
+        if e["kind"] in DEMONSTRATIONS:
             for other in reachable(graph, e["concept"]):
                 steps.setdefault(other, []).append((e["at"], i, e, e["concept"]))
     for lst in steps.values():
@@ -115,7 +121,7 @@ def _run(concept: str, steps: list, now: datetime) -> Estimate:
         else:
             a, b = PARAMS["propagated" if via else kind]
             p = p * a / (p * a + (1 - p) * b)
-        if via is None and kind == "demonstrated":
+        if via is None and kind in DEMONSTRATIONS:
             half_life *= 2
         if via is None and kind == "contradicted" and e.get("note"):
             misconceptions.insert(0, e["note"])
@@ -126,20 +132,31 @@ def _run(concept: str, steps: list, now: datetime) -> Estimate:
     return Estimate(concept, p, band(p), out, misconceptions)
 
 
-def estimate(graph, evidence: list, concept: str, now: datetime) -> Estimate:
-    concept = graph.resolve(concept)
-    return _run(concept, _steps_by_concept(graph, evidence).get(concept, []), now)
+def _capped(est: Estimate, steps: list, direct: dict) -> Estimate:
+    """A concept with only inferred credit can't score above the concepts it was
+    inferred from, judged on their own direct evidence."""
+    if not steps or any(via is None for _, _, _, via in steps):
+        return est
+    best = max(sorted({via for _, _, _, via in steps}), key=lambda s: direct[s].p)
+    if est.p > direct[best].p:
+        est.p, est.band, est.capped_by = direct[best].p, band(direct[best].p), best
+    return est
 
 
 def estimate_all(graph, evidence: list, now: datetime) -> dict:
     steps = _steps_by_concept(graph, evidence)
-    return {cid: _run(cid, steps.get(cid, []), now) for cid in graph.concepts}
+    direct = {cid: _run(cid, [s for s in lst if s[3] is None], now) for cid, lst in steps.items()}
+    return {cid: _capped(_run(cid, steps.get(cid, []), now), steps.get(cid, []), direct) for cid in graph.concepts}
+
+
+def estimate(graph, evidence: list, concept: str, now: datetime) -> Estimate:
+    return estimate_all(graph, evidence, now)[graph.resolve(concept)]
 
 
 def cleared(graph, evidence: list, session: str) -> set:
     done = set()
     for e in _live(graph, evidence):
-        if e.get("session") == session and e["kind"] == "demonstrated":
+        if e.get("session") == session and e["kind"] in DEMONSTRATIONS:
             done.add(e["concept"])
             done.update(reachable(graph, e["concept"]))
     return done

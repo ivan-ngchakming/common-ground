@@ -31,6 +31,7 @@ Being told something is not the same as understanding it, so "the agent explaine
   - *claimed*: the user says they know it (or don't). A starting point that evidence can overturn.
   - *applied with help*: the user used it with the agent steering.
   - *demonstrated*: the user predicted, explained or changed it correctly on their own.
+  - *demonstrated unprompted*: the user explained it correctly without being asked. The strongest evidence; one is enough to count as known.
   - *contradicted*: the user got it wrong. Lowers the estimate, and the specific wrong belief is recorded.
 - **Numbers are computed, not stored.** A fixed rule (based on Bayesian Knowledge Tracing) turns the evidence into a current estimate when needed. This lets us change the weights later and recompute, and lets the agent explain why it believes something. Cached numbers are fine if they can always be recomputed.
 - **The LLM classifies; rules do the arithmetic.** The model maps what happened in a conversation to (concept, kind of evidence, outcome). It doesn't decide what the user knows. Research shows LLMs are poor at that judgement.

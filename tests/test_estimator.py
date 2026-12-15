@@ -89,3 +89,29 @@ class EstimatorTest(StoreTestCase):
     def test_evidence_missing_concept_ignored(self):
         evs = [{"kind": "demonstrated", "at": T0, "eid": "z"}, ev("goal", "demonstrated")]
         self.assertEqual(round(self.est("goal", evs).p, 2), 0.66)
+
+    def test_unprompted_from_prior_is_known(self):
+        e = self.est("goal", [ev("goal", "demonstrated_unprompted")])
+        self.assertEqual(round(e.p, 2), 0.79)
+        self.assertEqual(e.band, "known")
+
+    def test_unprompted_propagates_and_clears(self):
+        c.add_link("goal", "needs_first", "pre")
+        evs = [ev("goal", "demonstrated_unprompted", session="s1")]
+        self.assertEqual(self.est("pre", evs).steps[0].via, "goal")
+        self.assertEqual(est.cleared(c.load_graph(), evs, "s1"), {"goal", "pre"})
+
+    def test_inferred_credit_capped_at_sources(self):
+        c.add_link("a", "needs_first", "pre")
+        c.add_link("b", "needs_first", "pre")
+        evs = [ev("a", "demonstrated", eid="1"), ev("b", "demonstrated", eid="2")]
+        e = self.est("pre", evs)
+        self.assertEqual(round(e.p, 2), 0.66)
+        self.assertEqual(e.capped_by, "a")
+
+    def test_cap_does_not_lower_direct_evidence(self):
+        c.add_link("a", "needs_first", "pre")
+        evs = [ev("a", "demonstrated", eid="1"), ev("pre", "demonstrated_unprompted", eid="2")]
+        e = self.est("pre", evs)
+        self.assertGreater(e.p, 0.79)
+        self.assertIsNone(e.capped_by)

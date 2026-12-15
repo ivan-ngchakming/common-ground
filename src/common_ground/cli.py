@@ -106,6 +106,8 @@ def cmd_show(args):
         else:
             what = s.kind + (f" — {s.note}" if s.note else "")
         lines.append(f"  {s.at[:10]} {what} → {s.p_after:.2f}  [{s.eid}]")
+    if e.capped_by:
+        lines.append(f"  capped at {e.p:.2f}: inferred credit can't exceed {e.capped_by}, the concept it came from")
     if not e.steps:
         lines.append("  no evidence yet")
         ests = estimator.estimate_all(g, evidence, _now())
@@ -154,7 +156,7 @@ def cmd_profile(args):
     weak = sorted((e for e in ests if e.band != "known"), key=lambda e: e.p)[:5]
     mis = [(e.concept, m) for e in ests for m in e.misconceptions][:5]
     lines = ["Known: " + (", ".join(f"{e.concept} {e.p:.2f}" for e in strong) or "none yet"),
-             "Weakest: " + (", ".join(f"{e.concept} {e.p:.2f}" for e in weak) or "none yet"),
+             "Not yet known: " + (", ".join(f"{e.concept} {e.p:.2f}" for e in weak) or "none yet"),
              "Misconceptions:"] + ([f"  - {c}: {m}" for c, m in mis] or ["  none recorded"])
     data = {"known": [e.concept for e in strong], "weakest": [e.concept for e in weak],
             "misconceptions": [{"concept": c, "note": m} for c, m in mis]}

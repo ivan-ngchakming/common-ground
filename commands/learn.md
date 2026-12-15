@@ -13,7 +13,8 @@ This is learning mode: checks are welcome here, and only here. `cg` is `"${CLAUD
 - Pass `--source learn --session <id>` on every `cg record`.
 - A check must make the user produce something that could be wrong: predict what happens, explain in their own words, or say the first step they'd take. Never ask "does that make sense?" or "do you understand?".
 - One check at a time. Wait for the answer.
-- Correct → `cg record <id> demonstrated --note "<what they showed>"`. Wrong → `cg record <id> contradicted --note "<what they believed>"`, then correct it briefly. Partly right with your steering → `applied_with_help`.
+- If the user explains a concept correctly in their own words *before* you check it (unprompted), that's the strongest evidence there is: `cg record <id> demonstrated_unprompted --note "<what they explained>"`, and don't check it.
+- Correct answer to your check → `cg record <id> demonstrated --note "<what they showed>"`. Wrong → `cg record <id> contradicted --note "<what they believed>"`, then correct it briefly. Partly right with your steering → `applied_with_help`.
 - Code you wrote is never evidence of their understanding.
 - If the user says they're done, they're done (step 6). No pushback.
 
@@ -25,6 +26,6 @@ This is learning mode: checks are welcome here, and only here. `cg` is `"${CLAUD
 4. **Skip what's known.** Before checking or teaching any concept, skip it if `cg show <id>` says `known`, or if it's listed by `cg cleared --session <id>` (re-run that after every recorded answer: one correct answer clears everything beneath it).
 5. **Check top-down, then teach the gaps.** For each remaining concept, nearest the goal first: one check. Then, in prerequisite order, teach only what the checks showed is missing: short, concrete, tied to their codebase or context where possible. Run `cg record <id> explained` for each concept taught, followed by one short check.
 6. **End** when either:
-   - they explain the goal back correctly in their own words → `cg record <goal> demonstrated`; or
+   - they explain the goal back correctly in their own words → `cg record <goal> demonstrated` (or `demonstrated_unprompted` if they did it without being asked); or
    - they say they're done (e.g. "ok I understand", "done") → `cg record <goal> claimed_known --note "ended session"`, offer one optional explain-back in a single line, and stop if they decline.
 7. **Close** with one line from `cg show <goal>`: where the goal stands, and anything still shaky.

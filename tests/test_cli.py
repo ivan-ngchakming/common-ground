@@ -194,3 +194,21 @@ class CliTest(StoreTestCase):
         out = self.ok("show", "pre")
         self.assertNotIn("explained the goal loop", out)
         self.assertIn("inferred from demonstrating goal", out)
+
+    def test_show_explains_cap(self):
+        for i in ("a", "b", "pre"):
+            self.ok("concept", "add", i, "--name", i.upper())
+        self.ok("link", "a", "needs_first", "pre")
+        self.ok("link", "b", "needs_first", "pre")
+        self.ok("record", "a", "demonstrated")
+        self.ok("record", "b", "demonstrated")
+        out = self.ok("show", "pre")
+        self.assertIn("capped", out)
+        self.assertIn("0.66", out.splitlines()[0])
+
+    def test_profile_labels_not_yet_known(self):
+        self.ok("concept", "add", "a", "--name", "A")
+        self.ok("record", "a", "demonstrated")
+        out = self.ok("profile")
+        self.assertNotIn("Weakest", out)
+        self.assertIn("Not yet known", out)

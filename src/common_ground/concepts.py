@@ -103,6 +103,49 @@ def find(graph: Graph, text: str, limit: int = 5) -> list:
     return [c for _, _, c in scored[:limit]]
 
 
+_STOP = {"a", "an", "and", "are", "by", "for", "from", "how", "in", "is", "it", "its", "of", "on", "or", "the", "to", "vs", "what", "who", "with"}
+MENTION_COVERAGE = 0.6
+
+
+def _words(text: str) -> list:
+    """Lowercase words in order, with plural 's' dropped from longer ones."""
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words]
+
+
+def mentioned(graph: Graph, text: str, limit: int = 5) -> list:
+    """Concepts a passage of text talks about, best match first.
+
+    `find` expects a short query; this takes a whole message. A label matches if
+    it appears word for word, or if most of it appears in any order, where words
+    shared by many concepts (a product name, say) count for little.
+    """
+    text_words = _words(text)
+    present, joined = set(text_words), f" {' '.join(text_words)} "
+    labels = {c.id: [_words(x) for x in c.labels()] for c in graph.concepts.values()}
+    spread = {}
+    for ls in labels.values():
+        for w in {w for words in ls for w in words}:
+            spread[w] = spread.get(w, 0) + 1
+    scored = []
+    for cid, ls in labels.items():
+        best = 0.0
+        for words in ls:
+            content = set(words) - _STOP
+            if not content:
+                continue
+            if f" {' '.join(words)} " in joined:
+                best = max(best, 1.0 + len(content))
+            elif len(content & present) >= 2:
+                cover = sum(1 / spread[w] for w in content & present) / sum(1 / spread[w] for w in content)
+                if cover >= MENTION_COVERAGE:
+                    best = max(best, cover)
+        if best:
+            scored.append((best, cid))
+    scored.sort(key=lambda s: (-s[0], s[1]))
+    return [graph.concepts[cid] for _, cid in scored[:limit]]
+
+
 def _require(graph: Graph, id: str) -> str:
     if not graph.has(id):
         raise ValueError(f"no concept with id '{id}'")

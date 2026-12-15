@@ -8,7 +8,7 @@ import secrets
 import sys
 from datetime import datetime, timezone
 
-from common_ground import concepts, estimator, store, transcript
+from common_ground import concepts, estimator, hook, store, transcript
 
 SOURCES = ("learn", "stuck", "manual")
 
@@ -261,6 +261,21 @@ def cmd_stuck_list(args):
     _emit(args, caps, "\n".join(lines) or "no captures yet")
 
 
+# --- hook ---
+
+def cmd_hook(args):
+    # Runs on every message: a failure here must never block the user's prompt.
+    try:
+        event = json.load(sys.stdin)
+        text = hook.context(event, _now())
+    except Exception as e:
+        print(f"cg hook: {e}", file=sys.stderr)
+        return 0
+    if text:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": event["hook_event_name"], "additionalContext": text}}))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="cg", description="common-ground: track what you understand.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -332,6 +347,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("eid")
     sp.add_argument("answer", choices=("yes", "no"))
     add("list", cmd_stuck_list, "list captures, newest first", True, parent=stuck)
+    add("hook", cmd_hook, "answer a Claude Code hook (event JSON on stdin)")
     return p
 
 

@@ -4,7 +4,7 @@ Helping AI coding agents keep track of what you actually understand, so they sto
 
 It keeps a record of *evidence* about your understanding (what you've predicted, explained or got wrong), not just what you've been told, and works out from that how likely you are to understand each concept. The name comes from Clark & Brennan's work on grounding in conversation: the shared understanding two people build up, and the evidence each needs that the other has understood.
 
-Early stage (v0.1): a Claude Code plugin with two commands.
+Early stage (v0.2): a Claude Code plugin with two commands, and a hook that tells Claude what you understand in every session.
 
 ## Install
 
@@ -45,6 +45,15 @@ Targeted learning. Claude maps what you need to know first, skips what you've al
 
 The session ends when you explain the topic back, or whenever you say you're done.
 
+## In every session
+
+You don't need a command for Claude to use your record. A hook adds it to Claude's context:
+
+- **When a session starts** (or is resumed, cleared or compacted): a short profile of what you know, what you're unsure of and what's new to you.
+- **On each message you send:** the concepts your message mentions, with the estimate for each.
+
+Matching compares words, so a concept you describe in other words is missed; add an alias with `cg concept alias`. The hook only reads. Evidence is recorded inside `/learn` and `/stuck`, or when you ask for it.
+
 ## Your store and `cg`
 
 Everything is kept in `~/.common-ground/` as plain append-only files. The `cg` program (in `bin/`) reads and writes it; Claude uses it, and so can you:
@@ -64,7 +73,7 @@ Corrections are added as new entries; nothing is ever rewritten, so you can alwa
 
 ## Privacy
 
-Your store may contain knowledge of your employer's systems and clients. It lives only in `~/.common-ground/` on your machine, is never sent anywhere (`cg` makes no network calls), and must not be committed or shared. Each machine has its own store.
+Your store may contain knowledge of your employer's systems and clients. It lives only in `~/.common-ground/` on your machine, `cg` makes no network calls, and what the hook and commands read becomes part of your Claude conversation, like anything else Claude reads. It must not be committed or shared. Each machine has its own store.
 
 ## How it decides what you know
 

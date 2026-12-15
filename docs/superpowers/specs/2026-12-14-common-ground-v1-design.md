@@ -28,7 +28,7 @@ The first user (Ivan) will use it on a personal computer (learning an open-sourc
 
 ## Non-goals (v1)
 
-- Automatic lookup on every message (the hook). Waits for `/stuck` data showing the store is the work bottleneck.
+- ~~Automatic lookup on every message (the hook). Waits for `/stuck` data showing the store is the work bottleneck.~~ Added 2026-12-15 at Ivan's request, without waiting for that data: `cg hook` loads a profile at session start and the matching concepts on each message. Read-only.
 - Automatically recording evidence from ordinary conversations. v1 records only inside `/learn` and `/stuck`.
 - Code-change staleness (lowering estimates when code a concept points at changes). Concepts can carry code pointers, but nothing reads them yet.
 - Syncing a store between machines. Each machine has its own store. Work knowledge stays on the work computer.

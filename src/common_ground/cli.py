@@ -100,9 +100,12 @@ def cmd_show(args):
     if c.description:
         lines.append(c.description)
     for s in e.steps:
-        via = f" (via {s.via})" if s.via else ""
-        note = f" — {s.note}" if s.note else ""
-        lines.append(f"  {s.at[:10]} {s.kind}{via}{note} → {s.p_after:.2f}  [{s.eid}]")
+        if s.via:
+            # The note describes the source concept, not this one, so don't show it here.
+            what = f"inferred from demonstrating {s.via}"
+        else:
+            what = s.kind + (f" — {s.note}" if s.note else "")
+        lines.append(f"  {s.at[:10]} {what} → {s.p_after:.2f}  [{s.eid}]")
     if not e.steps:
         lines.append("  no evidence yet")
         ests = estimator.estimate_all(g, evidence, _now())
@@ -123,7 +126,7 @@ def cmd_map(args):
     ests = estimator.estimate_all(g, store.read("evidence"), _now())
     lines, seen, data = [], set(), []
 
-    def walk(cid, depth, via):
+    def walk(cid, depth, via, parent=None):
         label = f"{'  ' * depth}{via + ' ' if via else ''}{cid} {_fmt(ests[cid])}"
         if cid in seen:
             lines.append(label + " (see above)")
@@ -131,12 +134,14 @@ def cmd_map(args):
         seen.add(cid)
         lines.append(label)
         data.append({"id": cid, "depth": depth, "band": ests[cid].band, "p": round(ests[cid].p, 2)})
+        # Don't walk a detail_of edge straight back to the node we came from: a
+        # detail shown under its parent would otherwise print that parent again.
         for f, k, t in sorted(g.links):
-            if f == cid and k in estimator.PROPAGATE_ALONG:
-                walk(t, depth + 1, k)
+            if f == cid and k in estimator.PROPAGATE_ALONG and not (k == "detail_of" and t == parent):
+                walk(t, depth + 1, k, cid)
         for f, k, t in sorted(g.links):
-            if t == cid and k == "detail_of":
-                walk(f, depth + 1, "detail")
+            if t == cid and k == "detail_of" and f != parent:
+                walk(f, depth + 1, "detail", cid)
 
     walk(root, 0, "")
     _emit(args, data, "\n".join(lines))

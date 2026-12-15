@@ -177,3 +177,20 @@ class CliTest(StoreTestCase):
         self.ok("link", "enc", "detail_of", "auth")
         out = self.ok("map", "auth")
         self.assertIn("enc", out)
+
+    def test_map_does_not_walk_detail_back_to_parent(self):
+        self.ok("concept", "add", "auth", "--name", "Auth")
+        self.ok("concept", "add", "enc", "--name", "Token encoding")
+        self.ok("link", "enc", "detail_of", "auth")
+        out = self.ok("map", "auth")
+        self.assertNotIn("detail_of auth", out)
+        self.assertNotIn("(see above)", out)
+
+    def test_show_inferred_step_hides_source_note(self):
+        self.ok("concept", "add", "goal", "--name", "Goal")
+        self.ok("concept", "add", "pre", "--name", "Pre")
+        self.ok("link", "goal", "needs_first", "pre")
+        self.ok("record", "goal", "demonstrated", "--note", "explained the goal loop")
+        out = self.ok("show", "pre")
+        self.assertNotIn("explained the goal loop", out)
+        self.assertIn("inferred from demonstrating goal", out)

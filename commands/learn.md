@@ -9,6 +9,7 @@ The user wants to learn: "$ARGUMENTS"
 This is learning mode: checks are welcome here, and only here. `cg` is `"${CLAUDE_PLUGIN_ROOT}/bin/cg"`. All reading and writing of what the user knows goes through it; never edit `~/.common-ground/` directly, and never decide on your own impression what the user knows. Read it from `cg`.
 
 **Rules for the whole session**
+- The store records only what the user understands. Never write intentions into it: no goals, plans, "wants to learn later" or session notes in names, descriptions or links. A description says what the concept *is*.
 - Always `cg find` before `cg concept add`. Reuse or alias an existing concept rather than creating a near-duplicate.
 - Pass `--source learn --session <id>` on every `cg record`.
 - A check must make the user produce something that could be wrong: predict what happens, explain in their own words, or say the first step they'd take. Never ask "does that make sense?" or "do you understand?".

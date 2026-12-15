@@ -22,7 +22,7 @@ The user just ran `/stuck`. Your previous question (a plain message or an option
 
 2. **Tag the concepts, record only what the user told you.** Identify the concepts the user most likely lacked: from their note if they gave one, otherwise your own judgement of what in the question needs background. For each:
    - `cg find '<term>'`. Reuse a match if one fits; if a match fits under a different name, `cg concept alias <id> '<term>'`.
-   - Only if nothing fits: `cg concept add <slug-id> --name '<name>' --description '<one line>'`.
+   - Only if nothing fits: `cg concept add <slug-id> --name '<name>' --description '<one line saying what the concept is>'`. Never put intentions or notes about the user in descriptions.
    - Tag every one: `cg stuck tag <eid> <id>...`.
    - Record evidence only for concepts the user's note named: `cg record <id> claimed_unknown --source stuck --note '<their words>'`. Concepts you picked by judgement get tagged, never recorded. Don't guess evidence.
 

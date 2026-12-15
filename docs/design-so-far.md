@@ -26,6 +26,8 @@ Being told something is not the same as understanding it, so "the agent explaine
 
 ## Decisions
 
+- **The store records understanding only.** Not goals, topics being worked toward, "learn later" lists or other intentions. `/learn` is one source of evidence, not a reason to shape the store around learning. Anything about intent lives outside the store, if anywhere. (Decided 2026-12-15.)
+
 - **Evidence, not verdicts.** Each time a concept comes up, append an entry recording what happened. Never overwrite. Kinds of evidence, weakest to strongest:
   - *explained*: the agent explained it. Counts for almost nothing.
   - *claimed*: the user says they know it (or don't). A starting point that evidence can overturn.
@@ -50,6 +52,9 @@ Being told something is not the same as understanding it, so "the agent explaine
 - **The user can read and correct their own store.**
 
 ## Rejected
+
+- **Topic or goal nodes in the graph.** A topic like "Codex Harness" is found by search; the graph doesn't get structure whose only purpose is organising learning.
+- **A "learn later" status or queue in the store.** It's intent, not understanding.
 
 - **Per-repo store.** Misses cross-repo, cross-service, process, business and client knowledge.
 - **Strict tree of concepts.** Concepts have several parents and two-way relations.

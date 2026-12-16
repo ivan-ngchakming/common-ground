@@ -72,7 +72,7 @@ By default Claude skips what you know and explains what you don't. Your own pref
 
 Matching compares words, so a concept you describe in other words is missed; add an alias with `cg concept alias`. The hook only reads; the `record` skill writes.
 
-Claude uses that skill when your own words show you understand something, have it wrong or don't know it. It ends its reply with a line saying what it recorded, so you can correct it. "ok" and "agree" are never recorded. You can also run it yourself: `/common-ground:record`.
+Claude uses that skill when your own words show you understand something, have it wrong or don't know it. That includes design choices: the decision isn't recorded, but the understanding it shows is. Claude doesn't announce what it records; ask, or run `cg show <id>`, to check it. "ok" and "agree" are never recorded. You can also run it yourself: `/common-ground:record`.
 
 ## Your store and `cg`
 

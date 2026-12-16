@@ -24,8 +24,8 @@ GUIDE = (
 
 RECORD = (
     "Before finishing a reply, check the user's message for evidence and record any with the common-ground:record skill: "
-    "they explained how something works (often in passing, while asking for something else), corrected you, "
-    "had something wrong, or said they don't know it. Most messages have none; \"ok\" and \"agree\" don't count."
+    "they explained how something works (often in passing, while asking for something else), made a design choice or requirement that uses a concept correctly, corrected you, "
+    "had something wrong, or said they don't know it. Add the topic if the record lacks it. Saving a decision in notes doesn't cover this. \"ok\" and \"agree\" don't count."
 )
 
 

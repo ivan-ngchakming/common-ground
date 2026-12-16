@@ -19,6 +19,7 @@ This is learning mode: checks are welcome here, and only here. `cg` is `"${CLAUD
 - **Gaps are concepts.** When an answer or explanation is right but leaves something out, record the evidence for what they got right, then for each missing piece: `cg find` it (it may already exist under another topic, so reuse it), create it only if nothing fits, link it `cg link <gap> detail_of <concept>` (plus any other concept it clearly belongs under), and `cg record <gap> omitted --note "left out when explaining <concept>"`. Never put gaps only in a note. Teach the gaps before moving on, if the goal needs them.
 - Code you wrote is never evidence of their understanding.
 - If the user says they're done, they're done (step 6). No pushback.
+- Learning mode ends at step 6, or as soon as the user moves on to work: asks you to post, draft, build, decide or review something. From then on, no more checks, even in this conversation. Explain what they ask about and carry on. `/common-ground:learn` starts it again.
 
 **Steps**
 

@@ -11,11 +11,14 @@ from typing import Optional
 
 from common_ground import concepts, estimator, store
 
-PROFILE_LIMIT = 15  # concepts per band
+PROFILE_LIMIT = 100  # concepts per band; about 10 tokens each
 GUIDE = (
     "How to use this: don't re-explain what is known; for unsure, a one-line reminder is enough; "
     "for unknown, explain it in plain words before relying on it or asking the user to choose between options that need it. "
-    "Estimates can be wrong: what the user says in this conversation wins. Don't quiz the user or mention these notes unprompted."
+    "Estimates can be wrong: what the user says in this conversation wins. Don't mention these notes unprompted. "
+    "Unless the user started /common-ground:learn or asked to be tested, they are here to get work done: "
+    "explain what they need, then carry on. Never ask a question whose answer you already have just to see if they understood; "
+    "asking for a decision or a missing fact is fine."
 )
 
 RECORD = (

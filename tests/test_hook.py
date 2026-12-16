@@ -62,6 +62,14 @@ class HookTest(StoreTestCase):
         self.assertIn("Known: Outbox\n", text)
         self.assertNotIn("Untouched", text)
 
+    def test_profile_lists_every_topic_and_rules_out_quizzing(self):
+        for i in range(40):
+            c.add_concept(f"topic-{i}", f"Topic number {i}")
+            store.append("evidence", {"concept": f"topic-{i}", "kind": "claimed_unknown"})
+        text = self.context(hook_event_name="SessionStart")
+        self.assertTrue(all(f"Topic number {i}" in text for i in range(40)))
+        self.assertIn("Never ask a question whose answer you already have", text)
+
     def test_empty_store_still_points_to_the_record_skill(self):
         text = self.context(hook_event_name="SessionStart")
         self.assertIn("nothing is recorded yet", text)

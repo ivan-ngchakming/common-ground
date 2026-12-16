@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 
 from common_ground import concepts, estimator, hook, store, transcript
 
-SOURCES = ("learn", "stuck", "manual")
+SOURCES = ("learn", "stuck", "conversation", "manual")
 
 
 class UserError(Exception):

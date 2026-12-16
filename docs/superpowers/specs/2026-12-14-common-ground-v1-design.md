@@ -29,7 +29,7 @@ The first user (Ivan) will use it on a personal computer (learning an open-sourc
 ## Non-goals (v1)
 
 - ~~Automatic lookup on every message (the hook). Waits for `/stuck` data showing the store is the work bottleneck.~~ Added 2026-12-15 at Ivan's request, without waiting for that data: `cg hook` loads a profile at session start and the matching concepts on each message. Read-only.
-- Automatically recording evidence from ordinary conversations. v1 records only inside `/learn` and `/stuck`.
+- ~~Automatically recording evidence from ordinary conversations. v1 records only inside `/learn` and `/stuck`.~~ Added 2026-12-15 at Ivan's request: the hook reminds the agent of a `record` skill, which it calls when the user's own words are evidence (source `conversation`). Nothing forces a write each turn.
 - Code-change staleness (lowering estimates when code a concept points at changes). Concepts can carry code pointers, but nothing reads them yet.
 - Syncing a store between machines. Each machine has its own store. Work knowledge stays on the work computer.
 - Support for agents other than Claude Code. The core program stays agent-neutral so they can be added later.
@@ -106,7 +106,7 @@ Every file is append-only JSON Lines (one JSON object per line). Nothing is ever
 | `contradicted` | User got it wrong; `note` says what they believed |
 | `omitted` | Left out of an otherwise correct explanation of a broader concept; the gap is its own concept, linked `detail_of` (added 2026-12-15) |
 
-`source` is `learn`, `stuck` or `manual`. `session` is set by `/learn` (see below) and optional otherwise.
+`source` is `learn`, `stuck`, `conversation` (the `record` skill) or `manual`. `session` is set by `/learn` (see below) and optional otherwise.
 
 ### `stuck.jsonl`: `/stuck` captures
 

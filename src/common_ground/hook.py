@@ -1,7 +1,8 @@
 """Claude Code hooks: put what the user understands into the agent's context.
 
 SessionStart loads a short profile; UserPromptSubmit adds the concepts the
-message mentions. Reads the store only, never writes evidence.
+message mentions. Reads the store only: it tells
+the agent about the record skill, which is what writes evidence.
 """
 from __future__ import annotations
 
@@ -17,11 +18,17 @@ GUIDE = (
     "Estimates can be wrong: what the user says in this conversation wins. Don't quiz the user or mention these notes unprompted."
 )
 
+RECORD = (
+    "Before finishing a reply, check the user's message for evidence and record any with the common-ground:record skill: "
+    "they explained how something works (often in passing, while asking for something else), corrected you, "
+    "had something wrong, or said they don't know it. Most messages have none; \"ok\" and \"agree\" don't count."
+)
 
-def _profile(graph, ests: dict) -> Optional[str]:
+
+def _profile(graph, ests: dict) -> str:
     seen = [e for e in ests.values() if e.steps]
     if not seen:
-        return None
+        return f"common-ground: nothing is recorded yet about what the user understands.\n{RECORD}"
     lines = ["common-ground: what the user understands, estimated from evidence."]
     for band in ("unknown", "unsure", "known"):
         es = sorted((e for e in seen if e.band == band), key=lambda e: e.p, reverse=band == "known")
@@ -29,7 +36,7 @@ def _profile(graph, ests: dict) -> Optional[str]:
             more = f"; and {len(es) - PROFILE_LIMIT} more" if len(es) > PROFILE_LIMIT else ""
             names = "; ".join(graph.concepts[e.concept].name for e in es[:PROFILE_LIMIT])
             lines.append(f"{band.capitalize()}: {names}{more}")
-    return "\n".join([*lines, GUIDE])
+    return "\n".join([*lines, GUIDE, RECORD])
 
 
 def _matches(graph, ests: dict, prompt: str) -> Optional[str]:
@@ -45,7 +52,7 @@ def _matches(graph, ests: dict, prompt: str) -> Optional[str]:
         state = f"{e.band} {e.p:.2f}" if e.steps else "no evidence yet"
         lines.append(f"- {c.name} [{state}]" + (f": {c.description}" if c.description else ""))
         lines += [f"  misconception: {m}" for m in e.misconceptions[:1]]
-    return "\n".join([*lines, GUIDE])
+    return "\n".join([*lines, GUIDE, RECORD])
 
 
 def context(event: dict, now: datetime) -> Optional[str]:

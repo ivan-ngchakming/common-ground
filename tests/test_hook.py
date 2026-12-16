@@ -62,6 +62,11 @@ class HookTest(StoreTestCase):
         self.assertIn("Known: Outbox\n", text)
         self.assertNotIn("Untouched", text)
 
+    def test_empty_store_still_points_to_the_record_skill(self):
+        text = self.context(hook_event_name="SessionStart")
+        self.assertIn("nothing is recorded yet", text)
+        self.assertIn("common-ground:record", text)
+
     def test_prompt_gives_only_mentioned_concepts(self):
         self.seed()
         text = self.context(hook_event_name="UserPromptSubmit", prompt="is a shadow run worth it?")
@@ -70,7 +75,6 @@ class HookTest(StoreTestCase):
         self.assertNotIn("Outbox", text)
 
     def test_silent_when_nothing_to_say(self):
-        self.assertEqual(self.hook('{"hook_event_name": "SessionStart"}'), "")
         self.seed()
         self.assertEqual(self.hook('{"hook_event_name": "UserPromptSubmit", "prompt": "yes"}'), "")
         self.assertEqual(self.hook('{"hook_event_name": "UserPromptSubmit", "prompt": "<task-notification> shadow run"}'), "")

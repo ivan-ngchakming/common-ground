@@ -21,6 +21,10 @@ PARAMS = {
     "claimed_known": (0.95, 0.70),
     "claimed_unknown": (0.05, 0.70),
     "applied_with_help": (0.90, 0.50),
+    # Said back after Claude explained it: in their own words it shows almost as
+    # much as an unaided answer; in Claude's words, little more than a claim.
+    "repeated": (0.90, 0.70),
+    "restated": (0.90, 0.25),
     "demonstrated": (0.90, 0.20),
     # Explaining it correctly, in their own words, without being asked: the
     # strongest evidence there is. One entry takes the prior to "known".
@@ -31,9 +35,9 @@ PARAMS = {
     "omitted": (0.60, 0.90),
     "propagated": (0.80, 0.35),
 }
-KINDS = ("explained", "claimed_known", "claimed_unknown", "applied_with_help", "demonstrated",
+KINDS = ("explained", "claimed_known", "claimed_unknown", "applied_with_help", "repeated", "restated", "demonstrated",
          "demonstrated_unprompted", "contradicted", "omitted")
-DEMONSTRATIONS = ("demonstrated", "demonstrated_unprompted")
+DEMONSTRATIONS = ("restated", "demonstrated", "demonstrated_unprompted")
 PROPAGATE_ALONG = ("needs_first", "detail_of")
 
 
@@ -119,6 +123,11 @@ def _run(concept: str, steps: list, now: datetime) -> Estimate:
         if last is not None:
             p = _decay(p, last, t, half_life)
         kind = e["kind"]
+        if via is None and kind in DEMONSTRATIONS:
+            # Showing it now overrides earlier gaps and mix-ups: they can't hold
+            # the estimate below where it would be had they never happened.
+            p = max(p, PRIOR)
+            misconceptions.clear()
         if via is None and kind == "explained":
             p += (1 - p) * EXPLAINED_LEARN
         else:

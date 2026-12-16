@@ -19,7 +19,9 @@ Save what the user's recent messages showed they understand, or don't. `cg` is `
 |---|---|
 | explained or correctly used it in their own words, unasked, and you hadn't explained it in this conversation | `demonstrated_unprompted` |
 | answered a question about it correctly, unaided | `demonstrated` |
-| got it right after you explained it or laid out the options | `applied_with_help` |
+| explained it in their own words, or applied it to a new case, after you explained it in this conversation | `restated` |
+| repeated your explanation in your words, or close to them | `repeated` |
+| got it partly right, or right by choosing between options you laid out | `applied_with_help` |
 | said they know it | `claimed_known` |
 | said they don't know it, or are confused by it | `claimed_unknown` |
 | stated something wrong about it | `contradicted`, with what they believed in the note |

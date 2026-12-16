@@ -4,7 +4,7 @@ Helping AI coding agents keep track of what you actually understand, so they sto
 
 It keeps a record of *evidence* about your understanding (what you've predicted, explained or got wrong), not just what you've been told, and works out from that how likely you are to understand each concept. The name comes from Clark & Brennan's work on grounding in conversation: the shared understanding two people build up, and the evidence each needs that the other has understood.
 
-Early stage (v0.2): a Claude Code plugin with two commands, plus a hook and a skill that let Claude use and update your record in every session.
+Early stage: a Claude Code plugin with two commands, plus a hook and a skill that let Claude use and update your record in every session.
 
 ## Install
 
@@ -43,16 +43,18 @@ Targeted learning. Claude maps what you need to know first, skips what you've al
 /common-ground:learn how React's reconciler decides what to re-render
 ```
 
-The session ends when you explain the topic back, or whenever you say you're done.
+Only you can start it; Claude never does. The session ends when you explain the topic back, or whenever you say you're done.
 
 ## In every session
 
 You don't need a command for Claude to use your record. A hook adds it to Claude's context:
 
 - **When a session starts** (or is resumed, cleared or compacted): a short profile of what you know, what you're unsure of and what's new to you.
-- **On each message you send:** the concepts your message mentions, with the estimate for each.
+- **On each message you send:** the concepts your message mentions, with the estimate for each, and a reminder to record anything the message shows about your understanding.
 
-Matching compares words, so a concept you describe in other words is missed; add an alias with `cg concept alias`. The hook only reads, and reminds Claude of the `record` skill.
+How Claude uses this is up to you. By default it skips what you know and explains what you don't; put your own preferences in your `CLAUDE.md`, and they come first. To turn the hook off and keep the commands, set `"COMMON_GROUND_HOOK": "off"` under `env` in your Claude Code `settings.json`.
+
+Matching compares words, so a concept you describe in other words is missed; add an alias with `cg concept alias`. The hook only reads; the `record` skill writes.
 
 Claude uses that skill when your own words show you understand something, have it wrong or don't know it. It ends its reply with a line saying what it recorded, so you can correct it. "ok" and "agree" are never recorded. You can also run it yourself: `/common-ground:record`.
 

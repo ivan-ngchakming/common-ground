@@ -66,6 +66,30 @@ class EstimatorTest(StoreTestCase):
         e = self.est("goal", [ev("goal", "demonstrated")], now=later)
         self.assertAlmostEqual(e.p, 0.30 + (0.27 / 0.41 - 0.30) * 0.5, places=3)
 
+    def test_saying_it_back_counts_by_whose_words(self):
+        p = {k: self.est("goal", [ev("goal", k)]).p for k in ("repeated", "applied_with_help", "restated", "demonstrated")}
+        self.assertEqual(sorted(p, key=p.get), ["repeated", "applied_with_help", "restated", "demonstrated"])
+        self.assertAlmostEqual(p["repeated"], 0.36, places=2)
+        self.assertAlmostEqual(p["restated"], 0.61, places=2)
+
+    def test_later_demonstration_overrides_mixups(self):
+        mixups = [ev("goal", "contradicted", eid=f"x{i}", note="old belief") for i in range(3)]
+        clean = self.est("goal", [ev("goal", "demonstrated")]).p
+        e = self.est("goal", mixups + [ev("goal", "demonstrated")])
+        self.assertAlmostEqual(e.p, clean)
+        self.assertEqual(e.misconceptions, [])
+        self.assertEqual(len(e.steps), 4)
+
+    def test_mixup_after_demonstration_still_counts(self):
+        e = self.est("goal", [ev("goal", "demonstrated"), ev("goal", "contradicted", note="new belief")])
+        self.assertLess(e.p, 0.40)
+        self.assertEqual(e.misconceptions, ["new belief"])
+
+    def test_inferred_credit_does_not_override_a_mixup(self):
+        c.add_link("goal", "needs_first", "pre")
+        e = self.est("pre", [ev("pre", "contradicted", note="old belief"), ev("goal", "demonstrated")])
+        self.assertEqual(e.misconceptions, ["old belief"])
+
     def test_retracted_entry_ignored(self):
         evs = [ev("goal", "demonstrated", eid="x1"), {"type": "retract", "eid": "x1", "at": T0}]
         self.assertEqual(self.est("goal", evs).p, 0.30)

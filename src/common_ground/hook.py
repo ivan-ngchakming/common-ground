@@ -1,11 +1,12 @@
 """Claude Code hooks: put what the user understands into the agent's context.
 
 SessionStart loads a short profile; UserPromptSubmit adds the concepts the
-message mentions. Reads the store only: it tells
-the agent about the record skill, which is what writes evidence.
+message mentions. Both remind the agent of the record skill, which is what
+writes evidence; this only reads the store. COMMON_GROUND_HOOK=off silences it.
 """
 from __future__ import annotations
 
+import os
 from datetime import datetime
 from typing import Optional
 
@@ -13,7 +14,7 @@ from common_ground import concepts, estimator, store
 
 PROFILE_LIMIT = 100  # concepts per band; about 10 tokens each
 GUIDE = (
-    "How to use this: don't re-explain what is known; for unsure, a one-line reminder is enough; "
+    "How to use this, unless the user prefers otherwise (their instructions and what they say come first): don't re-explain what is known; for unsure, a one-line reminder is enough; "
     "for unknown, explain it in plain words before relying on it or asking the user to choose between options that need it. "
     "Estimates can be wrong: what the user says in this conversation wins. Don't mention these notes unprompted. "
     "Unless the user started /common-ground:learn or asked to be tested, they are here to get work done: "
@@ -48,17 +49,19 @@ def _matches(graph, ests: dict, prompt: str) -> Optional[str]:
         return None
     hits = concepts.mentioned(graph, prompt)
     if not hits:
-        return None
+        return f"common-ground: {RECORD}"
     lines = ["common-ground: concepts in this message, and how well the user understands them."]
     for c in hits:
         e = ests[c.id]
         state = f"{e.band} {e.p:.2f}" if e.steps else "no evidence yet"
         lines.append(f"- {c.name} [{state}]" + (f": {c.description}" if c.description else ""))
         lines += [f"  misconception: {m}" for m in e.misconceptions[:1]]
-    return "\n".join([*lines, GUIDE, RECORD])
+    return "\n".join([*lines, RECORD])
 
 
 def context(event: dict, now: datetime) -> Optional[str]:
+    if os.environ.get("COMMON_GROUND_HOOK", "").lower() == "off":
+        return None
     graph = concepts.load_graph()
     ests = estimator.estimate_all(graph, store.read("evidence"), now)
     name = event.get("hook_event_name")

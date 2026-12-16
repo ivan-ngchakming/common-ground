@@ -82,9 +82,20 @@ class HookTest(StoreTestCase):
         self.assertIn("thought both checks decide", text)
         self.assertNotIn("Outbox", text)
 
-    def test_silent_when_nothing_to_say(self):
+    def test_every_message_gets_the_record_reminder_but_not_the_guide(self):
         self.seed()
-        self.assertEqual(self.hook('{"hook_event_name": "UserPromptSubmit", "prompt": "yes"}'), "")
+        for prompt in ("yes", "is a shadow run worth it?"):
+            text = self.context(hook_event_name="UserPromptSubmit", prompt=prompt)
+            self.assertIn("common-ground:record", text)
+            self.assertNotIn("How to use this", text)
+
+    def test_can_be_turned_off(self):
+        self.seed()
+        with mock.patch.dict("os.environ", {"COMMON_GROUND_HOOK": "off"}):
+            self.assertEqual(self.hook('{"hook_event_name": "SessionStart"}'), "")
+
+    def test_silent_for_background_task_results(self):
+        self.seed()
         self.assertEqual(self.hook('{"hook_event_name": "UserPromptSubmit", "prompt": "<task-notification> shadow run"}'), "")
 
     def test_bad_input_never_fails(self):

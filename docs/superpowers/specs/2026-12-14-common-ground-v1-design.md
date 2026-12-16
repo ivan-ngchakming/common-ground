@@ -101,6 +101,8 @@ Every file is append-only JSON Lines (one JSON object per line). Nothing is ever
 | `claimed_known` | User said they know it / ended `/learn` with "done" |
 | `claimed_unknown` | User said they don't know it |
 | `applied_with_help` | User used it correctly while Claude steered |
+| `restated` | User explained it in their own words, or applied it to a new case, after Claude explained it (added 2026-12-16) |
+| `repeated` | User said Claude's explanation back in Claude's words (added 2026-12-16) |
 | `demonstrated` | User predicted, explained or applied it correctly unaided, in answer to a check |
 | `demonstrated_unprompted` | User explained it correctly in their own words without being asked (added 2026-12-15) |
 | `contradicted` | User got it wrong; `note` says what they believed |
@@ -145,6 +147,8 @@ Defaults (all in one config table in code; expected to change):
 | `claimed_known` | observation with P(obs \| knows) = 0.95, P(obs \| doesn't) = 0.70 |
 | `claimed_unknown` | observation with P(obs \| knows) = 0.05, P(obs \| doesn't) = 0.70 |
 | `applied_with_help` | observation, 0.90 / 0.50 |
+| `repeated` | observation, 0.90 / 0.70 (0.30 → 0.36) |
+| `restated` | observation, 0.90 / 0.25 (0.30 → 0.61) |
 | `demonstrated` | observation, 0.90 / 0.20 |
 | `demonstrated_unprompted` | observation, 0.90 / 0.10 (one entry: 0.30 → 0.79, `known`) |
 | `contradicted` | observation, 0.10 / 0.80 |
@@ -154,9 +158,11 @@ Observation update: p ← p·a / (p·a + (1 − p)·b), where a = P(obs | knows)
 
 **Forgetting:** before each update, and at query time, p decays toward the prior with a half-life since the last evidence: p ← prior + (p − prior) × 2^(−days/h). h starts at 60 days (14 until 2026-12-16: work knowledge shown once faded within weeks) and doubles with each demonstration. Defaults are guesses.
 
+**Override (added 2026-12-16):** a direct demonstration starts from at least the prior, so earlier mix-ups and gaps can't hold it down, and the misconceptions before it stop being listed as current. They stay in the log. Credit inferred through links doesn't override. A mix-up after the demonstration still lowers the estimate.
+
 **Propagation along links:** `demonstrated` on X also applies a weaker `demonstrated` (0.80 / 0.35) to every concept X `needs_first` and every concept X is a `detail_of`, recursively, one weaker step only (no compounding). Nothing propagates downward or along `related`.
 
-**Cap on inferred credit (added 2026-12-15):** a concept whose only evidence is inferred can't score above the concept it was inferred from, judged on that concept's own direct evidence. `cg show` says when this applies. Found in real use: two inferred credits stacked to 0.69, above the 0.66 of the concepts actually demonstrated. Both demonstration kinds propagate, double the half-life and count for `cleared`.
+**Cap on inferred credit (added 2026-12-15):** a concept whose only evidence is inferred can't score above the concept it was inferred from, judged on that concept's own direct evidence. `cg show` says when this applies. Found in real use: two inferred credits stacked to 0.69, above the 0.66 of the concepts actually demonstrated. All demonstration kinds (`restated`, `demonstrated`, `demonstrated_unprompted`) propagate, double the half-life and count for `cleared`.
 
 **Concepts with no evidence** report the prior, plus a hint if a `detail_of` parent has evidence (shown, not used in the number).
 

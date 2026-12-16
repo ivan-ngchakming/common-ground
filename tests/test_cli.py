@@ -51,6 +51,14 @@ class CliTest(StoreTestCase):
         self.ok("concept", "add", "a", "--name", "A")
         self.assertEqual(self.run_cg("record", "a", "knows")[0], 1)
 
+    def test_record_past_evidence_keeps_its_time(self):
+        self.ok("concept", "add", "a", "--name", "A")
+        self.ok("record", "a", "demonstrated", "--at", "2026-01-02T03:04:05Z")
+        self.assertEqual(store.read("evidence")[0]["at"], "2026-01-02T03:04:05Z")
+        for bad in ("yesterday", "2999-01-01T00:00:00Z"):
+            self.assertEqual(self.run_cg("record", "a", "demonstrated", "--at", bad)[0], 1)
+        self.assertEqual(len(store.read("evidence")), 1)
+
     def test_show_reports_estimate(self):
         self.ok("concept", "add", "a", "--name", "A")
         self.ok("record", "a", "demonstrated", "--note", "predicted it")

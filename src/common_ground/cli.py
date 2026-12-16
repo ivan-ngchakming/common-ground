@@ -73,6 +73,16 @@ def cmd_merge(args):
 
 # --- evidence commands ---
 
+def _past_time(text: str) -> str:
+    try:
+        at = datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise UserError("--at must be a UTC time like 2026-11-20T15:04:05Z")
+    if at > datetime.now(timezone.utc):
+        raise UserError("--at can't be in the future")
+    return text
+
+
 def cmd_record(args):
     if args.kind not in estimator.KINDS:
         raise UserError(f"kind must be one of: {', '.join(estimator.KINDS)}")
@@ -81,6 +91,8 @@ def cmd_record(args):
     rec = {"concept": cid, "kind": args.kind, "note": args.note or "", "source": args.source}
     if args.session:
         rec["session"] = args.session
+    if args.at:
+        rec["at"] = _past_time(args.at)
     print(store.append("evidence", rec)["eid"])
 
 
@@ -316,6 +328,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--note")
     sp.add_argument("--source", choices=SOURCES, default="manual")
     sp.add_argument("--session")
+    sp.add_argument("--at", help="when it happened, for past evidence (UTC, e.g. 2026-11-20T15:04:05Z); default now")
 
     sp = add("retract", cmd_retract, "withdraw an evidence entry")
     sp.add_argument("eid")

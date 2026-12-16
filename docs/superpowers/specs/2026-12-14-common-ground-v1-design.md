@@ -11,11 +11,11 @@ v1 has two jobs:
 1. **Collect real examples** of the "can't judge Claude's question" problem (`/stuck`), so we can tell whether the bottleneck is the user's knowledge or how the agent asks.
 2. **Support targeted learning** (`/learn`), which needs and exercises the knowledge store from day one.
 
-The first user (Ivan) will use it on a personal computer (learning an open-source codebase, maybe a non-software topic) and on a work computer (work items). Friends and coworkers will install it and give feedback.
+It is for two settings: getting work done in a codebase, and learning something on purpose, such as an open-source codebase or a topic outside software.
 
 ## Principle: supply and record, don't steer
 
-Added 2026-12-16 (decided by Ivan). common-ground does two things: it gives the agent what the user understands, and it records what changes. How the agent acts on that, such as pacing, tone or how many questions it asks, is the user's preference and belongs in their own instructions.
+Added 2026-12-16. common-ground does two things: it gives the agent what the user understands, and it records what changes. How the agent acts on that, such as pacing, tone or how many questions it asks, is the user's preference and belongs in their own instructions.
 
 - The hook sends facts, the reminder to record, and short default guidance that gives way to the user's preferences. New rules about how to run a conversation don't go in the hook.
 - Useful preferences are suggested in the README for users to copy. The plugin never installs them.
@@ -36,13 +36,13 @@ Added 2026-12-16 (decided by Ivan). common-ground does two things: it gives the 
 
 ## Non-goals (v1)
 
-- ~~Automatic lookup on every message (the hook). Waits for `/stuck` data showing the store is the work bottleneck.~~ Added 2026-12-15 at Ivan's request, without waiting for that data: `cg hook` loads a profile at session start and the matching concepts on each message. Read-only.
-- ~~Automatically recording evidence from ordinary conversations. v1 records only inside `/learn` and `/stuck`.~~ Added 2026-12-15 at Ivan's request: the hook reminds the agent of a `record` skill, which it calls when the user's own words are evidence (source `conversation`). Nothing forces a write each turn.
+- ~~Automatic lookup on every message (the hook). Waits for `/stuck` data showing the store is the work bottleneck.~~ Added 2026-12-15 without waiting for that data: `cg hook` loads a profile at session start and the matching concepts on each message. Read-only.
+- ~~Automatically recording evidence from ordinary conversations. v1 records only inside `/learn` and `/stuck`.~~ Added 2026-12-15: the hook reminds the agent of a `record` skill, which it calls when the user's own words are evidence (source `conversation`). Nothing forces a write each turn.
 - Code-change staleness (lowering estimates when code a concept points at changes). Concepts can carry code pointers, but nothing reads them yet.
-- Syncing a store between machines. Each machine has its own store. Work knowledge stays on the work computer.
+- Syncing a store between machines. Each machine has its own store, so what you learn at work stays on the machine you work on.
 - Support for agents other than Claude Code. The core program stays agent-neutral so they can be added later.
 - Sharing or merging stores between people.
-- Collecting other people's usage. Testers' `/stuck` captures and stores never leave their machines; no export command. Testers give feedback by talking to Ivan. (Decided by Ivan.)
+- Collecting anyone's usage. `/stuck` captures and stores never leave the user's machine, and there is no export command.
 
 ## Anti-goals
 
@@ -242,15 +242,14 @@ src/common_ground/                  Python package (store, estimator, cli)
 tests/                              unittest suite (standard library only)
 ```
 
-Commands call `cg` by `${CLAUDE_PLUGIN_ROOT}/bin/cg`. The builder should confirm current plugin manifest fields, how command files reference the plugin root, and how a command locates the current session's transcript (and the AskUserQuestion entry format) against the Claude Code docs and a real transcript.
+Commands call `cg` by `${CLAUDE_PLUGIN_ROOT}/bin/cg`. `/stuck` finds the current session's transcript through `CLAUDE_CODE_SESSION_ID`.
 
-**Distribution:** the repo stays private for now and goes public later (Ivan's call). Ivan's work computer already has access to his personal GitHub account, so it installs from the private repo. Coworkers install once it's public.
+**Distribution:** installed from the GitHub repo as a Claude Code plugin.
 
 ## Testing
 
-- Unit tests (Python `unittest`, no dependencies): store append/read, find matching, duplicate refusal, estimator numbers incl. worked examples, decay, propagation, session-cleared, corrections (retract, unlink, merge), transcript extraction against a fixture copied from a real transcript, CLI output.
-- Manual end-to-end on the personal computer: install the plugin from the repo, run `/learn` on a small topic and `/stuck` on a real question, read the store.
-- Then on the work computer.
+- Unit tests (Python `unittest`, no dependencies): store append/read, find matching, duplicate refusal, estimator numbers incl. worked examples, decay, propagation, session-cleared, corrections (retract, unlink, merge), transcript extraction against made-up fixtures in the real transcript format, CLI output.
+- Manual end-to-end: install the plugin from the repo, run `/learn` on a small topic and `/stuck` on a real question, read the store.
 
 ## Privacy
 

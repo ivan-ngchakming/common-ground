@@ -107,3 +107,7 @@ Each concept starts at 0.30. Each piece of evidence moves that number by how rel
 ```
 python3 -m unittest discover -s tests -v
 ```
+
+## License
+
+[MIT](LICENSE)

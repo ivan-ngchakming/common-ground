@@ -19,7 +19,7 @@ Being told something is not the same as understanding it, so "the agent explaine
 
 ## Goals and constraints
 
-- Personal project, shared with friends and coworkers for feedback, improved over time.
+- Open source, improved over time from feedback.
 - Claude Code first; ideally usable by most coding agents later.
 - The tool and the user's data are separate. Sharing the tool never shares anyone's data.
 - Shape (plugin, skill, framework, harness) is undecided.
@@ -76,9 +76,9 @@ Being told something is not the same as understanding it, so "the agent explaine
 - **Work vs learning mode.** Check questions are welcome when learning and intrusive at work. How the tool tells which mode it's in.
 - **Not caring vs not understanding.** Telling "just fix it" apart from "I don't get it".
 
-## Experiments
+## First experiment
 
-- `experiments/2026-12-12-design-conversation/`: the first hand-kept evidence log, recorded while explaining this design to its first user. The format was improvised; its flaws (invented concept names, tree only implied by slashes in names, "claimed" misused for "doesn't know") fed the open questions above.
+An evidence log kept by hand while explaining this design to its first user. The format was improvised; its flaws (invented concept names, tree only implied by slashes in names, "claimed" misused for "doesn't know") fed the open questions above.
 
 ## Research
 

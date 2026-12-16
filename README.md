@@ -23,6 +23,22 @@ On older Claude Code versions:
 
 Needs Python 3.9+ (the one that comes with macOS developer tools is fine). Nothing else to install.
 
+### Optional: tell Claude how to use it
+
+common-ground supplies what you understand and records what changes. How Claude acts on it is your choice. If you like any of these, copy them into your `~/.claude/CLAUDE.md`; the plugin never adds them for you.
+
+Take in one thing at a time:
+
+```markdown
+- When there is more to take in than one idea, send the first piece, say in a line what comes next, and stop until I reply. Ask for at most one decision per message, after the piece it depends on.
+```
+
+Explain new names:
+
+```markdown
+- When you use a name you made up, or a term my common-ground record rates unknown, say what it means in one line the first time.
+```
+
 ## Commands
 
 ### `/common-ground:stuck [what lost you]`
@@ -52,7 +68,7 @@ You don't need a command for Claude to use your record. A hook adds it to Claude
 - **When a session starts** (or is resumed, cleared or compacted): a short profile of what you know, what you're unsure of and what's new to you.
 - **On each message you send:** the concepts your message mentions, with the estimate for each, and a reminder to record anything the message shows about your understanding.
 
-How Claude uses this is up to you. By default it skips what you know and explains what you don't; put your own preferences in your `CLAUDE.md`, and they come first. To turn the hook off and keep the commands, set `"COMMON_GROUND_HOOK": "off"` under `env` in your Claude Code `settings.json`.
+By default Claude skips what you know and explains what you don't. Your own preferences come first: see [how to set them](#optional-tell-claude-how-to-use-it). To turn the hook off and keep the commands, set `"COMMON_GROUND_HOOK": "off"` under `env` in your Claude Code `settings.json`.
 
 Matching compares words, so a concept you describe in other words is missed; add an alias with `cg concept alias`. The hook only reads; the `record` skill writes.
 

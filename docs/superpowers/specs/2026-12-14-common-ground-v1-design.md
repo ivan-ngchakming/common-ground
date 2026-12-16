@@ -13,6 +13,14 @@ v1 has two jobs:
 
 The first user (Ivan) will use it on a personal computer (learning an open-source codebase, maybe a non-software topic) and on a work computer (work items). Friends and coworkers will install it and give feedback.
 
+## Principle: supply and record, don't steer
+
+Added 2026-12-16 (decided by Ivan). common-ground does two things: it gives the agent what the user understands, and it records what changes. How the agent acts on that, such as pacing, tone or how many questions it asks, is the user's preference and belongs in their own instructions.
+
+- The hook sends facts, the reminder to record, and short default guidance that gives way to the user's preferences. New rules about how to run a conversation don't go in the hook.
+- Useful preferences are suggested in the README for users to copy. The plugin never installs them.
+- `/learn` is the exception: it runs the conversation, so only the user can start it.
+
 ## Success
 
 - **At work:** fewer moments of having to research before answering Claude's questions. Measured through `/stuck`: the captured examples, and whether the rewritten question was enough.

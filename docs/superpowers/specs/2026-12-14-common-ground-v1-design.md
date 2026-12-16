@@ -152,7 +152,7 @@ Defaults (all in one config table in code; expected to change):
 
 Observation update: p ← p·a / (p·a + (1 − p)·b), where a = P(obs | knows), b = P(obs | doesn't).
 
-**Forgetting:** before each update, and at query time, p decays toward the prior with a half-life since the last evidence: p ← prior + (p − prior) × 2^(−days/h). h starts at 14 days and doubles with each `demonstrated` entry. Defaults are guesses.
+**Forgetting:** before each update, and at query time, p decays toward the prior with a half-life since the last evidence: p ← prior + (p − prior) × 2^(−days/h). h starts at 60 days (14 until 2026-12-16: work knowledge shown once faded within weeks) and doubles with each demonstration. Defaults are guesses.
 
 **Propagation along links:** `demonstrated` on X also applies a weaker `demonstrated` (0.80 / 0.35) to every concept X `needs_first` and every concept X is a `detail_of`, recursively, one weaker step only (no compounding). Nothing propagates downward or along `related`.
 

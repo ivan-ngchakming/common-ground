@@ -62,7 +62,7 @@ class EstimatorTest(StoreTestCase):
         self.assertEqual(self.est("b", [ev("a", "demonstrated")]).p, 0.30)
 
     def test_decay_halves_distance_after_half_life(self):
-        later = datetime(2026, 12, 29, tzinfo=timezone.utc)
+        later = datetime(2027, 3, 31, tzinfo=timezone.utc)  # 120 days: 60, doubled by the demonstration
         e = self.est("goal", [ev("goal", "demonstrated")], now=later)
         self.assertAlmostEqual(e.p, 0.30 + (0.27 / 0.41 - 0.30) * 0.5, places=3)
 

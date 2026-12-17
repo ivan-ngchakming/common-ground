@@ -1,11 +1,11 @@
 {
   "name": "common-ground",
-  "description": "Keeps track of what you actually understand, so Claude stops re-explaining what you know and stops assuming what you don't.",
+  "description": "Tracks what you actually understand, so Claude stops re-explaining what you know and explains what you don't.",
   "version": "0.7.0",
   "author": {
     "name": "Ivan Ng"
   },
   "repository": "https://github.com/ivan-ngchakming/common-ground",
   "license": "MIT",
-  "keywords": ["learning", "understanding", "memory", "teaching"]
+  "keywords": ["claude-code", "knowledge-tracing", "user-modeling", "developer-tools", "learning", "understanding", "memory", "teaching"]
 }

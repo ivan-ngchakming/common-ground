@@ -1,6 +1,6 @@
 # common-ground
 
-Helping AI coding agents keep track of what you actually understand, so they stop re-explaining what you know and stop assuming what you don't.
+A Claude Code plugin that tracks what you actually understand, so Claude stops re-explaining what you know and explains what you don't.
 
 It keeps a record of *evidence* about your understanding (what you've predicted, explained or got wrong), not just what you've been told, and works out from that how likely you are to understand each concept. The name comes from Clark & Brennan's work on grounding in conversation: the shared understanding two people build up, and the evidence each needs that the other has understood.
 

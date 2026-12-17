@@ -4,13 +4,13 @@
     "name": "Ivan Ng"
   },
   "metadata": {
-    "description": "common-ground: track what you understand"
+    "description": "Claude Code plugin that tracks what you actually understand."
   },
   "plugins": [
     {
       "name": "common-ground",
       "source": "./",
-      "description": "/stuck and /learn, backed by an evidence-based record of what you understand."
+      "description": "Tracks what you actually understand, so Claude stops re-explaining what you know and explains what you don't. Comes with /stuck, /learn and a hook that brings your record into every session."
     }
   ]
 }

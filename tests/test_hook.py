@@ -98,6 +98,11 @@ class HookTest(StoreTestCase):
         self.seed()
         self.assertEqual(self.hook('{"hook_event_name": "UserPromptSubmit", "prompt": "<task-notification> shadow run"}'), "")
 
+    def test_profile_says_how_to_look_up_a_listed_topic(self):
+        self.seed()
+        text = self.context(hook_event_name="SessionStart")
+        self.assertRegex(text, r"`/\S+/bin/cg show '<topic name>'`")
+
     def test_bad_input_never_fails(self):
         self.assertEqual(self.hook("not json"), "")
         self.assertEqual(self.hook("[]"), "")

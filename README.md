@@ -70,7 +70,7 @@ You don't need a command for Claude to use your record. A hook adds it to Claude
 
 By default Claude skips what you know and explains what you don't. Your own preferences come first: see [how to set them](#optional-tell-claude-how-to-use-it). To turn the hook off and keep the commands, set `"COMMON_GROUND_HOOK": "off"` under `env` in your Claude Code `settings.json`.
 
-Matching compares words, so a concept you describe in other words is missed; add an alias with `cg concept alias`. The hook only reads; the `record` skill writes.
+Matching compares words, so a concept you describe in other words is missed. Two things make up for that: when Claude records evidence for a concept you named in your own words, it saves your phrase as an alias, and the session profile tells Claude to look a listed topic up with `cg show '<topic name>'` when it comes up. You can add an alias yourself with `cg concept alias`. The hook only reads; the `record` skill writes.
 
 Claude uses that skill when your own words show you understand something, have it wrong or don't know it. That includes design choices: the decision isn't recorded, but the understanding it shows is. Claude doesn't announce what it records; ask, or run `cg show <id>`, to check it. "ok" and "agree" are never recorded. You can also run it yourself: `/common-ground:record`.
 

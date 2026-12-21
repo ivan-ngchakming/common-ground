@@ -30,6 +30,7 @@ If you explained a concept because they didn't know it, also record `explained` 
 
 **3. Find or create the concept.** A concept is something that can be understood: a mechanism, a term, how a system works.
 - `cg find '<term>'` first. Reuse a match; if it goes by another name, `cg concept alias <id> '<term>'`.
+- If you picked the concept by meaning because the user's words for it share little with its name, save their words as an alias: a short phrase of two to five words, such as `cg concept alias roles-as-bundles 'groups of permissions'`. The hook matches by words, so this is how it learns to recognise the topic next time. Skip phrases so common they would match unrelated messages.
 - No match is not a reason to skip: a topic they just met is the one most worth adding. If nothing fits, `cg concept add <slug-id> --name '<name>' --description '<one line saying what it is>'`. Start the name with the system's name if it's specific to one. Add the short form people say as an alias (`--alias SSO`), or the hook won't recognise it. Never put notes about the user, plans or secrets in names or descriptions.
 - Link it only where it's obvious: `cg link <from> needs_first|detail_of <to>`. Demonstrating a concept gives credit to what it links to, so a wrong link gives false credit.
 

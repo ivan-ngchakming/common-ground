@@ -67,6 +67,11 @@ class CliTest(StoreTestCase):
         self.assertIn("unsure", out)
         self.assertIn("predicted it", out)
 
+    def test_show_takes_a_name_or_alias(self):
+        self.ok("concept", "add", "outbox", "--name", "Transactional outbox", "--alias", "outbox pattern")
+        self.assertIn("outbox — Transactional outbox", self.ok("show", "transactional outbox"))
+        self.assertIn("outbox — Transactional outbox", self.ok("show", "Outbox pattern"))
+
     def test_show_hints_from_parent(self):
         self.ok("concept", "add", "auth", "--name", "Auth")
         self.ok("concept", "add", "enc", "--name", "Token encoding")

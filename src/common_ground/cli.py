@@ -28,6 +28,9 @@ def _emit(args, data, text: str) -> None:
 def _require(graph, id: str) -> str:
     if graph.has(id):
         return graph.resolve(id)
+    named = [c.id for c in graph.concepts.values() if id.lower() in (x.lower() for x in c.labels())]
+    if len(named) == 1:
+        return named[0]
     near = concepts.find(graph, id.replace("-", " "))
     hint = f" Did you mean: {', '.join(c.id for c in near)}?" if near else ""
     raise UserError(f"no concept '{id}'.{hint}")

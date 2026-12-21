@@ -1,7 +1,7 @@
 {
   "name": "common-ground",
   "description": "Tracks what you actually understand, so Claude stops re-explaining what you know and explains what you don't.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "author": {
     "name": "Ivan Ng"
   },

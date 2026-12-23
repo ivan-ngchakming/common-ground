@@ -68,7 +68,7 @@ You don't need a command for Claude to use your record. A hook adds it to Claude
 - **When a session starts** (or is resumed, cleared or compacted): a short profile of what you know, what you're unsure of and what's new to you.
 - **On each message you send:** the concepts your message mentions, with the estimate for each, and a reminder to record anything the message shows about your understanding.
 
-By default Claude skips what you know and explains what you don't. Your own preferences come first: see [how to set them](#optional-tell-claude-how-to-use-it). To turn the hook off and keep the commands, set `"COMMON_GROUND_HOOK": "off"` under `env` in your Claude Code `settings.json`.
+By default Claude skips what you know and explains what you don't. Your own preferences come first: see [how to set them](#optional-tell-claude-how-to-use-it). To turn the hook off and keep the commands, set `"COMMON_GROUND_HOOK": "off"` under `env` in your Claude Code `settings.json`. If an app sends messages in your place, such as bots or other agents, set `COMMON_GROUND_SKIP_PATTERN` there to a Python regular expression; messages it matches anywhere get no topic matches (anchor it with `^` to match only the start). Claude Code's own background-task results are always skipped.
 
 Matching compares words, so a concept you describe in other words is missed. Two things make up for that: when Claude records evidence for a concept you named in your own words, it saves your phrase as an alias, and the session profile tells Claude to look a listed topic up with `cg show '<topic name>'` when it comes up. You can add an alias yourself with `cg concept alias`. The hook only reads; the `record` skill writes.
 

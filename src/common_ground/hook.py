@@ -7,6 +7,7 @@ writes evidence; this only reads the store. COMMON_GROUND_HOOK=off silences it.
 from __future__ import annotations
 
 import os
+import re
 from datetime import datetime
 from typing import Optional
 
@@ -46,9 +47,21 @@ def _profile(graph, ests: dict) -> str:
     return "\n".join([*lines, GUIDE, RECORD])
 
 
+def _user_skips(prompt: str) -> bool:
+    """Whether the prompt matches the user's COMMON_GROUND_SKIP_PATTERN, for
+    messages another app sends in their place. A bad pattern skips nothing."""
+    pattern = os.environ.get("COMMON_GROUND_SKIP_PATTERN")
+    if not pattern:
+        return False
+    try:
+        return re.search(pattern, prompt) is not None
+    except re.error:
+        return False
+
+
 def _matches(graph, ests: dict, prompt: str) -> Optional[str]:
     # Background-task results arrive as prompts but aren't the user talking.
-    if prompt.lstrip().startswith("<task-notification>"):
+    if prompt.lstrip().startswith("<task-notification>") or _user_skips(prompt):
         return None
     hits = concepts.mentioned(graph, prompt)
     if not hits:

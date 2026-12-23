@@ -103,6 +103,18 @@ class HookTest(StoreTestCase):
         text = self.context(hook_event_name="SessionStart")
         self.assertRegex(text, r"`/\S+/bin/cg show '<topic name>'`")
 
+    def test_silent_for_messages_matching_the_skip_pattern(self):
+        self.seed()
+        with mock.patch.dict("os.environ", {"COMMON_GROUND_SKIP_PATTERN": r"^(\[App:|Build \d+ finished)"}):
+            for prompt in ("[App: a bot sent this] shadow run", "Build 12 finished: shadow run"):
+                self.assertEqual(self.hook(json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": prompt})), "")
+            self.assertIn("Shadow run", self.context(hook_event_name="UserPromptSubmit", prompt="about [App: shadow run"))
+
+    def test_bad_skip_pattern_skips_nothing(self):
+        self.seed()
+        with mock.patch.dict("os.environ", {"COMMON_GROUND_SKIP_PATTERN": "(unclosed"}):
+            self.assertIn("Shadow run", self.context(hook_event_name="UserPromptSubmit", prompt="shadow run"))
+
     def test_bad_input_never_fails(self):
         self.assertEqual(self.hook("not json"), "")
         self.assertEqual(self.hook("[]"), "")
